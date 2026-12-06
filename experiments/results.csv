@@ -1,0 +1,16 @@
+scenario,policy,generated,delivered,control_generated,control_delivered,control_missing,control_max_latency_ms,point_stale_delivered,point_expired_or_superseded,seq_gap_at_end,total_transmissions,retransmissions,rto_timeouts,duplicate_packets,reordered_packets,wasted_transmissions,bytes_on_fast,bytes_on_slow,goodput_bytes,median_control_latency_ms,median_seq_latency_ms,median_point_latency_ms,queue_remaining,peak_queue
+S1-clean,adaptive-dual,447,447,9,9,0,53.4,0,0,0,447,0,0,0,0,0,62208,0,62208,45.7,48.0,43.9,0,6
+S1-clean,fixed-primary-backup,447,447,9,9,0,53.4,0,0,0,447,0,0,0,0,0,62208,0,62208,45.7,48.0,43.9,0,6
+S1-clean,remaining-time,447,447,9,9,0,53.4,0,0,0,447,0,0,0,0,0,62208,0,62208,45.7,48.0,43.9,0,6
+S2-fast-stalls,adaptive-dual,448,419,9,9,0,1694.3,0,29,0,451,6,14,0,305,8,16512,46848,58752,123.1,152.7,117.5,3,29
+S2-fast-stalls,fixed-primary-backup,448,297,9,9,0,6433.3,0,151,0,493,71,71,0,204,0,72704,0,43136,4433.3,5200.2,44.2,0,49
+S2-fast-stalls,remaining-time,447,421,9,9,0,1694.3,0,26,0,453,14,14,0,307,0,16512,47104,59008,123.6,152.6,116.9,0,29
+S3-fast-outage,adaptive-dual,447,446,9,9,0,126.0,0,1,0,447,0,1,0,139,1,18304,43904,62080,122.0,146.8,116.6,0,12
+S3-fast-outage,fixed-primary-backup,446,445,9,9,0,126.0,2,1,0,446,1,1,0,218,0,43264,18816,61952,51.1,49.1,45.9,0,12
+S3-fast-outage,remaining-time,447,446,9,9,0,126.0,0,1,0,447,1,1,0,139,0,18304,43904,62080,122.0,146.8,116.6,0,12
+S4-reorder,adaptive-dual,447,447,9,9,0,152.9,95,2,0,447,0,2,0,396,2,62208,0,62208,52.1,57.2,54.0,0,10
+S4-reorder,fixed-primary-backup,447,447,9,9,0,152.9,95,2,0,447,2,2,0,396,0,62208,0,62208,52.1,57.2,54.0,0,10
+S4-reorder,remaining-time,447,447,9,9,0,152.9,95,2,0,447,2,2,0,396,0,62208,0,62208,52.1,57.2,54.0,0,10
+S5-mixed,adaptive-dual,448,407,9,9,0,3124.5,9,45,0,442,6,21,0,363,15,13696,48640,57216,124.5,154.8,118.5,12,29
+S5-mixed,fixed-primary-backup,448,357,9,9,0,3059.6,41,113,0,457,63,63,0,322,0,54784,10624,50688,1059.6,1665.5,55.1,8,33
+S5-mixed,remaining-time,447,418,9,9,0,3121.3,9,33,0,453,21,21,0,373,0,13696,50048,58624,124.2,152.5,118.2,0,29

@@ -1,0 +1,60 @@
+================================================================================================================
+S1-clean: Clean channels: isolates baseline ordering, queue and estimator behavior.
+----------------------------------------------------------------------------------------------------------------
+                policy |   control |  delivery |    stale |   rtx |   rto |  dup |  waste | slow-link load
+         adaptive-dual | ctrl   9/9   | del 100.0% | stale-pt   0 | rtx    0 | rto    0 | dup   0 | waste   0.0% | slow-bytes       0
+  fixed-primary-backup | ctrl   9/9   | del 100.0% | stale-pt   0 | rtx    0 | rto    0 | dup   0 | waste   0.0% | slow-bytes       0
+        remaining-time | ctrl   9/9   | del 100.0% | stale-pt   0 | rtx    0 | rto    0 | dup   0 | waste   0.0% | slow-bytes       0
+
+           adaptive-dual: ctrl-median=45.7ms ctrl-max=53.4ms  pt-median=43.9ms  seq-gap=0  fast[state=up srtt=73.2ms rto-events=0]  peak-queue=6 remaining=0
+    fixed-primary-backup: ctrl-median=45.7ms ctrl-max=53.4ms  pt-median=43.9ms  seq-gap=0  fast[state=up srtt=73.2ms rto-events=0]  peak-queue=6 remaining=0
+          remaining-time: ctrl-median=45.7ms ctrl-max=53.4ms  pt-median=43.9ms  seq-gap=0  fast[state=up srtt=73.2ms rto-events=0]  peak-queue=6 remaining=0
+
+================================================================================================================
+S2-fast-stalls: Fast link stalls repeatedly (3 blackholes, 0.8-1.5 s): intermittent pauses the sender must detect via RTO, while the slow link keeps flowing.
+----------------------------------------------------------------------------------------------------------------
+                policy |   control |  delivery |    stale |   rtx |   rto |  dup |  waste | slow-link load
+         adaptive-dual | ctrl   9/9   | del  93.5% | stale-pt   0 | rtx    6 | rto   14 | dup   0 | waste   1.8% | slow-bytes   46848
+  fixed-primary-backup | ctrl   9/9   | del  66.3% | stale-pt   0 | rtx   71 | rto   71 | dup   0 | waste   0.0% | slow-bytes       0
+        remaining-time | ctrl   9/9   | del  94.2% | stale-pt   0 | rtx   14 | rto   14 | dup   0 | waste   0.0% | slow-bytes   47104
+
+           adaptive-dual: ctrl-median=123.1ms ctrl-max=1694.3ms  pt-median=117.5ms  seq-gap=0  fast[state=stalled srtt=74.7ms rto-events=14]  peak-queue=29 remaining=3
+    fixed-primary-backup: ctrl-median=4433.3ms ctrl-max=6433.3ms  pt-median=44.2ms  seq-gap=0  fast[state=up srtt=4924.8ms rto-events=71]  peak-queue=49 remaining=0
+          remaining-time: ctrl-median=123.6ms ctrl-max=1694.3ms  pt-median=116.9ms  seq-gap=0  fast[state=stalled srtt=74.7ms rto-events=14]  peak-queue=29 remaining=0
+
+================================================================================================================
+S3-fast-outage: Explicit 3 s carrier outage on the fast link (3.0-6.0 s): link-layer reports DOWN; control traffic must survive entirely on the slow link.
+----------------------------------------------------------------------------------------------------------------
+                policy |   control |  delivery |    stale |   rtx |   rto |  dup |  waste | slow-link load
+         adaptive-dual | ctrl   9/9   | del  99.8% | stale-pt   0 | rtx    0 | rto    1 | dup   0 | waste   0.2% | slow-bytes   43904
+  fixed-primary-backup | ctrl   9/9   | del  99.8% | stale-pt   2 | rtx    1 | rto    1 | dup   0 | waste   0.0% | slow-bytes   18816
+        remaining-time | ctrl   9/9   | del  99.8% | stale-pt   0 | rtx    1 | rto    1 | dup   0 | waste   0.0% | slow-bytes   43904
+
+           adaptive-dual: ctrl-median=122.0ms ctrl-max=126.0ms  pt-median=116.6ms  seq-gap=0  fast[state=stalled srtt=76.9ms rto-events=1]  peak-queue=12 remaining=0
+    fixed-primary-backup: ctrl-median=51.1ms ctrl-max=126.0ms  pt-median=45.9ms  seq-gap=0  fast[state=up srtt=74.9ms rto-events=1]  peak-queue=12 remaining=0
+          remaining-time: ctrl-median=122.0ms ctrl-max=126.0ms  pt-median=116.6ms  seq-gap=0  fast[state=stalled srtt=76.9ms rto-events=1]  peak-queue=12 remaining=0
+
+================================================================================================================
+S4-reorder: Heavy delay jitter and 35% reordering on the fast link: extra delay stays inside the RTO window so delayed originals interact with retransmit timers and the slow-link backup, exercising the receiver reorder buffer, SACK feedback and duplicate suppression.
+----------------------------------------------------------------------------------------------------------------
+                policy |   control |  delivery |    stale |   rtx |   rto |  dup |  waste | slow-link load
+         adaptive-dual | ctrl   9/9   | del 100.0% | stale-pt  95 | rtx    0 | rto    2 | dup   0 | waste   0.4% | slow-bytes       0
+  fixed-primary-backup | ctrl   9/9   | del 100.0% | stale-pt  95 | rtx    2 | rto    2 | dup   0 | waste   0.0% | slow-bytes       0
+        remaining-time | ctrl   9/9   | del 100.0% | stale-pt  95 | rtx    2 | rto    2 | dup   0 | waste   0.0% | slow-bytes       0
+
+           adaptive-dual: ctrl-median=52.1ms ctrl-max=152.9ms  pt-median=54.0ms  seq-gap=0  fast[state=up srtt=110.4ms rto-events=2]  peak-queue=10 remaining=0
+    fixed-primary-backup: ctrl-median=52.1ms ctrl-max=152.9ms  pt-median=54.0ms  seq-gap=0  fast[state=up srtt=110.4ms rto-events=2]  peak-queue=10 remaining=0
+          remaining-time: ctrl-median=52.1ms ctrl-max=152.9ms  pt-median=54.0ms  seq-gap=0  fast[state=up srtt=110.4ms rto-events=2]  peak-queue=10 remaining=0
+
+================================================================================================================
+S5-mixed: Worst case combined: outage + blackhole + reordering together, including a blackhole late in the run when queues are deepest.
+----------------------------------------------------------------------------------------------------------------
+                policy |   control |  delivery |    stale |   rtx |   rto |  dup |  waste | slow-link load
+         adaptive-dual | ctrl   9/9   | del  90.8% | stale-pt   9 | rtx    6 | rto   21 | dup   0 | waste   3.4% | slow-bytes   48640
+  fixed-primary-backup | ctrl   9/9   | del  79.7% | stale-pt  41 | rtx   63 | rto   63 | dup   0 | waste   0.0% | slow-bytes   10624
+        remaining-time | ctrl   9/9   | del  93.5% | stale-pt   9 | rtx   21 | rto   21 | dup   0 | waste   0.0% | slow-bytes   50048
+
+           adaptive-dual: ctrl-median=124.5ms ctrl-max=3124.5ms  pt-median=118.5ms  seq-gap=0  fast[state=stalled srtt=94.8ms rto-events=21]  peak-queue=29 remaining=12
+    fixed-primary-backup: ctrl-median=1059.6ms ctrl-max=3059.6ms  pt-median=55.1ms  seq-gap=0  fast[state=up srtt=1911.7ms rto-events=63]  peak-queue=33 remaining=8
+          remaining-time: ctrl-median=124.2ms ctrl-max=3121.3ms  pt-median=118.2ms  seq-gap=0  fast[state=stalled srtt=94.8ms rto-events=21]  peak-queue=29 remaining=0
+
